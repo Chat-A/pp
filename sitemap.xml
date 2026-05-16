@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://chat-app.ct.ws/login.html</loc>
+    <lastmod>2026-02-1T16:05:10+15:05</lastmod>
+    <changefreq>monthly</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://chat-app.ct.ws/index.html</loc>
+    <lastmod>2026-02-1T16:05:10+15:05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- If you have other public pages like about.html, privacy.html, add them here -->
+  <!-- <url>
+    <loc>https:https://chat-app.ct.ws/abou
+    <lastmod>2026-02-1T16:05:10+15:05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url> -->
+</urlset>

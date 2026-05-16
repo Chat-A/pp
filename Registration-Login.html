@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <link rel="shortcut icon" href="Adobe-Chat.png" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App - Registration - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #52a447 100%);
+            padding: 0;
+            overflow: hidden; /* Prevent scrolling by default */
+            display: flex; /* Use flexbox to center content */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            top: 0;
+            left: 0;
+        }
+
+        .bg-animation span {
+            position: absolute;
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            animation: animate 25s linear infinite;
+            bottom: -150px;
+        }
+
+        .bg-animation span:nth-child(1) {
+            left: 25%;
+            width: 80px;
+            height: 80px;
+            animation-delay: 0s;
+        }
+
+        .bg-animation span:nth-child(2) {
+            left: 10%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 2s;
+            animation-duration: 12s;
+        }
+
+        .bg-animation span:nth-child(3) {
+            left: 70%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 4s;
+        }
+
+        .bg-animation span:nth-child(4) {
+            left: 40%;
+            width: 60px;
+            height: 60px;
+            animation-delay: 0s;
+            animation-duration: 18s;
+        }
+
+        .bg-animation span:nth-child(5) {
+            left: 65%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 0s;
+        }
+
+        @keyframes animate {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+                border-radius: 0;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+                border-radius: 50%;
+            }
+        }
+
+        .auth-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            /* min-height: 100vh; */ /* Removed to allow content to define height */
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Center horizontally for small screens */
+            justify-content: center; /* Center vertically for small screens */
+            padding: 20px; /* Add padding to prevent content from touching edges */
+        }
+
+        .info-panel {
+            display: none; /* Hide for all screens as content is removed */
+        }
+
+        .form-panel {
+            flex: 0 0 auto; /* No flex grow/shrink, height based on content */
+            padding: 40px 25px;
+            background: white;
+            border-radius: 30px;
+            margin-top: 0;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
+            max-width: 450px; /* Constrain width for a better look on smaller screens */
+            width: 100%; /* Responsive width */
+            max-height: 95vh; /* Limit height to prevent overflow on very small screens */
+            overflow-y: auto; /* Allow scrolling within the form if it gets too tall on small screens */
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .form-header h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .form-header p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper .fa-lock,
+        .input-wrapper .fa-envelope,
+        .input-wrapper .fa-user {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 17px;
+            z-index: 1;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00a884;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 168, 132, 0.08);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            font-size: 18px;
+            padding: 10px;
+            z-index: 2;
+            transition: color 0.3s;
+        }
+
+        .password-toggle:active {
+            color: #00a884;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: -8px;
+            margin-bottom: 24px;
+        }
+
+        .forgot-password a {
+            color: #00a884;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+
+        .forgot-password a:active {
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 17px;
+            background: linear-gradient(135deg, #00a884 0%, #008069 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 168, 132, 0.35);
+            margin-bottom: 20px;
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 12px rgba(0, 168, 132, 0.3);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 28px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1.5px solid #e8e8e8;
+        }
+
+        .divider span {
+            padding: 0 20px;
+            color: #999;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .btn-google img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .btn-google:active {
+            border-color: #4285f4;
+            background: #f8f9ff;
+            transform: translateY(2px);
+        }
+
+        .toggle-form {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 15px;
+            color: #666;
+        }
+
+        .toggle-form a {
+            color: #00a884;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .toggle-form a:active {
+            opacity: 0.7;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+            accent-color: #00a884;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+            font-weight: 400;
+            cursor: pointer;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .btn-primary.loading {
+            position: relative;
+            color: transparent;
+            pointer-events: none;
+        }
+
+        .btn-primary.loading::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            top: 50%;
+            left: 50%;
+            margin-left: -11px;
+            margin-top: -11px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Password Strength Meter */
+        .password-strength-container {
+            margin-top: 10px;
+            margin-bottom: 20px; /* Adjusted margin */
+        }
+        .password-strength-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e8e8e8;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .password-strength-bar div {
+            height: 100%;
+            width: 0%;
+            background-color: #ddd;
+            border-radius: 4px;
+            transition: width 0.3s ease-in-out, background-color 0.3s ease-in-out;
+        }
+        .password-strength-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+            font-weight: 500;
+            text-align: right;
+        }
+        /* Strength colors */
+        .strength-weak { background-color: #ff4d4f !important; } /* Red */
+        .strength-medium { background-color: #faad14 !important; } /* Orange */
+        .strength-strong { background-color: #52c41a !important; } /* Green */
+        .text-weak { color: #ff4d4f !important; }
+        .text-medium { color: #faad14 !important; }
+        .text-strong { color: #52c41a !important; }
+
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+                overflow: hidden; /* Ensure no scrolling on larger screens */
+            }
+
+            .auth-container {
+                max-width: 600px; /* Max width for the entire form container */
+                width: 100%; /* Take full available width within max-width */
+                min-height: auto; /* Let height adjust to content */
+                height: auto;
+                background: white;
+                border-radius: 24px;
+                box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+                overflow: hidden; /* Hide any internal overflow for auth-container itself */
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .info-panel {
+                display: none; /* Hide the info panel for larger screens */
+            }
+
+            .form-panel {
+                width: 100%;
+                padding: 70px 60px;
+                border-radius: 24px; /* Match auth-container's border-radius */
+                margin: 0;
+                box-shadow: none; /* Shadow handled by auth-container */
+                max-width: none; /* Remove max-width from form-panel itself */
+                max-height: none; /* No max height for form-panel on larger screens */
+                overflow-y: hidden; /* No internal scrolling on larger screens */
+            }
+
+            .btn-google:hover {
+                border-color: #4285f4;
+                background: #f8f9ff;
+                transform: translateY(-3px);
+                box-shadow: 0 6px 16px rgba(66, 133, 244, 0.2);
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0, 168, 132, 0.45);
+            }
+
+            .forgot-password a:hover {
+                opacity: 0.8;
+            }
+
+            .toggle-form a:hover {
+                opacity: 0.8;
+            }
+        }
+
+        /* TV এবং বড় স্ক্রিনের জন্য বিশেষ অপ্টিমাইজেশন */
+        @media screen and (min-width: 1921px), screen and (min-width: 1280px) and (orientation: landscape) {
+            :root {
+                font-size: 20px;
+            }
+
+            body {
+                padding: 30px !important; /* Increase padding for TV */
+                overflow: hidden !important; /* Strictly no scrolling on TV */
+            }
+
+            .auth-container {
+                max-width: 700px !important; /* Adjusted max-width for TV screens */
+                height: auto !important; /* Let content define height */
+                min-height: auto !important; /* Remove fixed min-height */
+                margin: 0 auto;
+                border-radius: 20px;
+            }
+
+            h1, h2 { font-size: 2.5rem !important; }
+            h3, h4 { font-size: 1.8rem !important; }
+            p, input, button, span { font-size: 1.2rem !important; }
+
+            i { font-size: 1.4rem !important; }
+
+            input, .nav-btn, .send-btn, .login-btn {
+                padding: 18px 30px !important; /* Slightly larger padding for TV */
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <div class="bg-animation">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="auth-container">
+        <div class="info-panel">
+            <!-- WhatsApp icon, heading, and paragraph text removed as requested -->
+        </div>
+
+        <div class="form-panel">
+            <!-- Login Form -->
+            <div class="form-container active" id="loginForm">
+                <div class="form-header">
+                    <h2>লগইন করুন</h2>
+                    <p>আপনার অ্যাকাউন্টে প্রবেশ করুন</p>
+                </div>
+
+                <button class="btn-google" onclick="handleGoogleLogin()">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                    Google দিয়ে লগইন করুন
+                </button>
+
+                <div class="divider">
+                    <span>অথবা</span>
+                </div>
+
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>ইমেইল</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>পাসওয়ার্ড</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড" required>
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword('loginPassword', this)"></i>
+                        </div>
+                    </div>
+
+                    <div class="forgot-password">
+                        <a href="#" onclick="showForgotPassword(); return false;">পাসওয়ার্ড ভুলে গেছেন?</a>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="loginBtn">লগইন করুন</button>
+                </form>
+
+                <div class="toggle-form">
+                    অ্যাকাউন্ট নেই? <a onclick="showRegister()">রেজিস্টার করুন</a>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div class="form-container" id="registerForm">
+                <div class="form-header">
+                    <h2>রেজিস্টার করুন</h2>
+                    <p>নতুন অ্যাকাউন্ট তৈরি করুন</p>
+                </div>
+
+                <button class="btn-google" onclick="handleGoogleLogin()">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                    Google দিয়ে রেজিস্টার করুন
+                </button>
+
+                <div class="divider">
+                    <span>অথবা</span>
+                </div>
+
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>ফার্স্ট নেম</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="registerFirstName" placeholder="আপনার ফার্স্ট নেম" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ইমেইল</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="registerEmail" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>পাসওয়ার্ড</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="registerPassword" placeholder="কমপক্ষে ৬ অক্ষর" required minlength="6">
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword('registerPassword', this)"></i>
+                        </div>
+                        <div class="password-strength-container">
+                            <div class="password-strength-bar">
+                                <div id="passwordStrengthBar"></div>
+                            </div>
+                            <div id="passwordStrengthText" class="password-strength-text">দুর্বল</div>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="agreeTerms" required>
+                        <label for="agreeTerms">আমি সেবার শর্তাবলী এবং গোপনীয়তা নীতিতে সম্মত</label>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="registerBtn">রেজিস্টার করুন</button>
+                </form>
+
+                <div class="toggle-form">
+                    ইতিমধ্যে অ্যাকাউন্ট আছে? <a onclick="showLogin()">লগইন করুন</a>
+                </div>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div class="form-container" id="forgotPasswordForm">
+                <div class="form-header">
+                    <h2>পাসওয়ার্ড রিসেট</h2>
+                    <p>আপনার ইমেইল দিন, আমরা রিসেট লিংক পাঠাব</p>
+                </div>
+
+                <form onsubmit="handleForgotPassword(event)">
+                    <div class="form-group">
+                        <label>ইমেইল</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="forgotEmail" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="forgotBtn">রিসেট লিংক পাঠান</button>
+                </form>
+
+                <div class="toggle-form" style="margin-top: 25px;">
+                    <a onclick="showLogin()">← লগইন পেজে ফিরে যান</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="//www.highperformanceformat.com/56d64c2f6fa55b296d586660a21072f0/invoke.js"></script>
+</div>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3cEjVZzbDxQZLtg9smqz5Y5LXnxXB-b4",
+            authDomain: "chat-8be0f.firebaseapp.com",
+            databaseURL: "https://chat-8be0f-default-rtdb.firebaseio.com",
+            projectId: "chat-8be0f",
+            storageBucket: "chat-8be0f.firebasestorage.app",
+            messagingSenderId: "923313015955",
+            appId: "1:923313015955:web:798416ee8a5fbbf5c41166",
+            measurementId: "G-JX7X8D8S4C"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('forgotPasswordForm').classList.remove('active');
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.add('active');
+            document.getElementById('forgotPasswordForm').classList.remove('active');
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('forgotPasswordForm').classList.add('active');
+        }
+
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'সফল!',
+                    text: 'লগইন সফল হয়েছে!',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+                setTimeout(() => {
+                    window.location.href = 'chat.html';
+                }, 1500);
+            } catch (error) {
+                let errorMessage = 'লগইন করতে সমস্যা হয়েছে';
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট নেই';
+                } else if (error.code === 'auth/wrong-password') {
+                    errorMessage = 'ভুল পাসওয়ার্ড';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'অবৈধ ইমেইল';
+                } else if (error.code === 'auth/too-many-requests') {
+                    errorMessage = 'একাধিক ভুল চেষ্টার কারণে আপনার অ্যাকাউন্ট সাময়িকভাবে নিষ্ক্রিয়। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+                }
+                Swal.fire('ত্রুটি', errorMessage, 'error');
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const firstName = document.getElementById('registerFirstName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const btn = document.getElementById('registerBtn');
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const fullName = firstName; // Updated to use only first name
+                await userCredential.user.updateProfile({
+                    displayName: fullName
+                });
+                Swal.fire({
+                    icon: 'success',
+                    title: 'সফল!',
+                    text: 'অ্যাকাউন্ট তৈরি হয়েছে!',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+                setTimeout(() => {
+                    window.location.href = 'chat.html';
+                }, 1500);
+            } catch (error) {
+                let errorMessage = 'রেজিস্ট্রেশন করতে সমস্যা হয়েছে';
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = 'এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে';
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = 'পাসওয়ার্ড আরো শক্তিশালী করুন (কমপক্ষে ৬ অক্ষর)';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'অবৈধ ইমেইল';
+                }
+                Swal.fire('ত্রুটি', errorMessage, 'error');
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        async function handleForgotPassword(event) {
+            event.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            const btn = document.getElementById('forgotBtn');
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                await auth.sendPasswordResetEmail(email);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'সফল!',
+                    text: 'পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে',
+                    confirmButtonColor: '#00a884'
+                });
+                showLogin();
+            } catch (error) {
+                let errorMessage = 'রিসেট লিংক পাঠাতে সমস্যা হয়েছে';
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট নেই';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'অবৈধ ইমেইল';
+                }
+                Swal.fire('ত্রুটি', errorMessage, 'error');
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        async function handleGoogleLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                await auth.signInWithPopup(provider);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'সফল!',
+                    text: 'Google লগইন সফল হয়েছে!',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+                setTimeout(() => {
+                    window.location.href = 'chat.html';
+                }, 1500);
+            } catch (error) {
+                Swal.fire('ত্রুটি', 'Google লগইন করতে সমস্যা হয়েছে', 'error');
+            }
+        }
+
+        // Password Strength Logic
+        const passwordInput = document.getElementById('registerPassword');
+        const passwordStrengthBar = document.getElementById('passwordStrengthBar');
+        const passwordStrengthText = document.getElementById('passwordStrengthText');
+
+        passwordInput.addEventListener('input', updatePasswordStrength);
+
+        function updatePasswordStrength() {
+            const password = passwordInput.value;
+            let strength = 0;
+            let text = "খুব দুর্বল";
+            let colorClass = "strength-weak";
+            let textColorClass = "text-weak";
+
+            // Minimum length
+            if (password.length >= 6) strength++;
+            // Contains uppercase and lowercase letters
+            if (password.match(/(?=.*[a-z])(?=.*[A-Z])/)) strength++;
+            // Contains numbers
+            if (password.match(/(?=.*\d)/)) strength++;
+            // Contains special characters
+            if (password.match(/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~])/)) strength++;
+
+            if (password.length === 0) {
+                strength = 0;
+                text = "";
+                colorClass = "";
+                textColorClass = "";
+            } else if (strength === 0) {
+                text = "খুব দুর্বল";
+                colorClass = "strength-weak";
+                textColorClass = "text-weak";
+            } else if (strength <= 1) {
+                text = "দুর্বল";
+                colorClass = "strength-weak";
+                textColorClass = "text-weak";
+            } else if (strength === 2) {
+                text = "মাঝারি";
+                colorClass = "strength-medium";
+                textColorClass = "text-medium";
+            } else if (strength >= 3) {
+                text = "শক্তিশালী";
+                colorClass = "strength-strong";
+                textColorClass = "text-strong";
+            }
+
+            passwordStrengthBar.style.width = (strength * 25) + '%';
+            passwordStrengthBar.className = ''; // Clear previous classes
+            if (colorClass) passwordStrengthBar.classList.add(colorClass);
+
+            passwordStrengthText.textContent = text;
+            passwordStrengthText.className = 'password-strength-text'; // Reset classes
+            if (textColorClass) passwordStrengthText.classList.add(textColorClass);
+        }
+
+        // Initial call to set the strength meter when the page loads (in case of autofill)
+        document.addEventListener('DOMContentLoaded', updatePasswordStrength);
+    </script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+<script src="https://pl28582297.effectivegatecpm.com/4d/e6/45/4de6450f906f437f2fb5be2346006f5a.js">
+</script>
+</body>
+</html>

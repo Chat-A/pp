@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chat App</title>
+    <link rel="shortcut icon" href="Chat.png" type="image/x-icon">
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- SweetAlert2 (Popup Design) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <i class="fab fa-whatsapp app-logo"></i>
+            <h2 style="margin-bottom: 20px; color: var(--text-primary);">চ্যাট অ্যাপ</h2>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">আপনি লগইন করেননি। লগইন পেজে যাচ্ছে...</p>
+            
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN APP -->
+    <div class="app-container" id="appContainer">
+        
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <!-- নিজের গুগল ছবি এখানে দেখাবে -->
+                    <img id="myAvatar" src="" class="my-user-avatar" title="আমার প্রোফাইল" onclick="openProfileModal()">
+                    <span id="myName" style="font-weight: 600; font-size: 13px;"></span>
+                </div>
+                
+                <div class="header-icons">
+                    <i class="fas fa-user-plus" onclick="openFriendRequestModal()" title="ফ্রেন্ড রিকোয়েস্ট"></i>
+                    <i class="fas fa-user-friends" onclick="openFriendRequestsList()" title="ফ্রেন্ড রিকোয়েস্ট লিস্ট">
+                        <span class="notification-badge" id="requestBadge">0</span>
+                    </i>
+                    <i class="fas fa-bell" onclick="openNotifications()" title="নোটিফিকেশন">
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </i>
+                    <i class="fas fa-sign-out-alt" onclick="handleLogout()" title="লগ আউট"></i>
+                </div>
+            </div>
+            
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search" style="color: var(--text-secondary); font-size: 14px;"></i>
+                    <input type="text" placeholder="চ্যাট খুঁজুন..." id="searchChatInput" onkeyup="filterChats()">
+                </div>
+            </div>
+
+            <div class="chat-list" id="chatList">
+                <p style="text-align: center; color: var(--text-muted); margin-top: 20px; font-size: 14px;">চ্যাট লিস্ট লোড হচ্ছে...</p>
+            </div>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="chat-window" id="chatWindow">
+            <!-- Empty State -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <i class="fab fa-whatsapp"></i>
+                <h2>চ্যাট অ্যাপে স্বাগতম</h2>
+                <p>মেসেজ করতে বাম পাশ থেকে একটি চ্যাট সিলেক্ট করুন<br>অথবা উপরের (+) আইকনে ক্লিক করে ফ্রেন্ড অ্যড করুন।</p>
+            </div>
+
+            <!-- Active Chat Header -->
+            <div class="chat-header" id="chatHeader">
+                <div style="display: flex; align-items: center;">
+                    <i class="fas fa-arrow-left back-btn" onclick="closeChatMobile()"></i>
+                    <div class="chat-profile">
+                        <!-- বন্ধুর গুগল ছবি এখানে দেখাবে -->
+                        <img id="friendAvatar" src="" alt="" title="প্রোফাইল দেখুন">
+                        <div>
+                            <h4 id="friendName">Friend Name</h4>
+                            <span id="friendStatus">online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-header-icons">
+                    <!-- ভিডিও কল এবং অডিও কল অপশনগুলি এখান থেকে সরানো হয়েছে -->
+                    <i class="fas fa-ellipsis-v" onclick="openChatOptions()" title="অপশন"></i>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="messages-container" id="messagesContainer">
+                <!-- Typing Indicator -->
+                <div class="typing-indicator" id="typingIndicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <!-- Blocked Chat Message UI (Dynamically shown/hidden) -->
+            <div class="blocked-chat-message" id="blockedChatMessage" style="display:none;">
+                <i class="fas fa-ban"></i>
+                <p id="blockedMessageText">আপনি এই ব্যবহারকারীকে ব্লক করেছেন। আপনি আর মেসেজ বা কল করতে পারবেন না।</p>
+                <button onclick="unblockUserFromChatWindow()">আনব্লক করুন</button>
+            </div>
+
+            <!-- Input Area - MODIFIED: Emoji button removed -->
+            <div class="chat-input-area" id="chatInputArea">
+                <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                
+                <div class="input-actions">
+                    <!-- Only the image button remains -->
+                    <button class="input-btn" onclick="document.getElementById('imageInput').click()" title="ছবি সংযুক্ত করুন">
+                        <i class="fas fa-image"></i>
+                    </button>
+                </div>
+                <input type="text" id="messageInput" placeholder="মেসেজ লিখুন..." onkeypress="handleKeyPress(event)" oninput="handleInput()">
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="মেসেজ পাঠান">
+                    <i class="fas fa-paper-plane" id="sendIcon"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Context Menu for Messages -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" onclick="replyMessage()">
+            <i class="fas fa-reply"></i> রিপ্লাই
+        </div>
+        <div class="context-menu-item" onclick="forwardMessage()">
+            <i class="fas fa-share"></i> ফরওয়ার্ড
+        </div>
+        <div class="context-menu-item" onclick="copyMessage()">
+            <i class="fas fa-copy"></i> কপি
+        </div>
+        <div class="context-menu-item" onclick="deleteMessage()">
+            <i class="fas fa-trash"></i> ডিলিট
+        </div>
+    </div>
+    
+    <!-- Profile Modal -->
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-content">
+            <div class="profile-header">
+                <div class="profile-avatar-container">
+                    <img id="profileAvatar" src="" class="profile-avatar">
+                </div>
+                <div class="profile-info">
+                    <h3 id="profileName">Name</h3>
+                    <p id="profileEmail">email@example.com</p>
+                    <div id="profileId" class="profile-id">
+                        <i class="fas fa-hashtag"></i>
+                        <span id="profileIdText">ID: #ABC123</span>
+                    </div>
+                    <p id="profileBirthday" style="margin-top: 5px; color: var(--primary-color); font-size: 13px; font-weight: 600;"></p>
+                    <div id="profileBio" class="profile-bio">বায়ো/স্ট্যাটাস যোগ করুন</div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons Container -->
+            <div class="profile-actions">
+                <button class="profile-btn btn-edit" onclick="editProfile()" id="btnEditProfile">প্রোফাইল সম্পাদনা</button>
+                <button class="profile-btn btn-close" onclick="closeProfileModal()">বন্ধ করুন</button>
+            </div>
+            
+            <!-- Existing "Profile Change" button (Gallery) -->
+            <button class="profile-btn" onclick="openAvatarGallery()" id="btnChangeAvatar" style="background-color: var(--primary-color); color: white;">প্রোফাইল চেঞ্জ</button>
+
+            <!-- New: Hidden input for direct profile image upload -->
+            <input type="file" id="profileImageInput" accept="image/*" style="display: none;" onchange="handleProfileImageUpload(event)">
+            <!-- New: Button to trigger direct profile image upload -->
+            <button class="profile-btn" onclick="document.getElementById('profileImageInput').click()" id="btnUploadProfilePic" style="background-color: #5cb85c; color: white; margin-top: 10px;">ছবি আপলোড করুন</button>
+
+        </div>
+    </div>
+
+    <!-- Avatar Gallery Modal -->
+    <div class="avatar-gallery-modal" id="avatarGalleryModal">
+        <div class="avatar-content">
+            <div class="avatar-header">
+                <h3>প্রোফাইল ছবি নির্বাচন করুন</h3>
+                <button class="close-avatar-btn" onclick="closeAvatarGallery()">&times;</button>
+            </div>
+            <div class="avatar-grid" id="avatarGrid">
+                <!-- Images will be injected via JS -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Friend Request Modal - Fixed -->
+    <div class="friend-request-modal" id="friendRequestModal">
+        <div class="friend-request-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: var(--text-primary); font-size: 18px;">ফ্রেন্ড রিকোয়েস্ট পাঠান</h2>
+                <button onclick="closeFriendRequestModal()" style="background: none; border: none; font-size: 22px; color: var(--text-secondary); cursor: pointer;">&times;</button>
+            </div>
+            
+            <div class="friend-request-tabs">
+                <button class="tab-btn active" onclick="switchTab('name', this)">নাম</button>
+                <button class="tab-btn" onclick="switchTab('id', this)">আইডি কোড</button>
+            </div>
+            
+            <!-- Name Tab -->
+            <div class="tab-content active" id="nameTab">
+                <div class="input-group">
+                    <label>বন্ধুর নাম</label>
+                    <input type="text" id="nameInput" placeholder="বন্ধুর নাম লিখুন">
+                </div>
+                <button class="send-request-btn" onclick="sendFriendRequest('name')">
+                    <i class="fas fa-paper-plane"></i> রিকোয়েস্ট পাঠান
+                </button>
+            </div>
+            
+            <!-- ID Tab -->
+            <div class="tab-content" id="idTab">
+                <div class="input-group">
+                    <label>আইডি কোড</label>
+                    <input type="text" id="idInput" placeholder="#ABC123">
+                </div>
+                <button class="send-request-btn" onclick="sendFriendRequest('id')">
+                    <i class="fas fa-paper-plane"></i> রিকোয়েস্ট পাঠান
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Friend Requests List Modal -->
+    <div class="friend-requests-container" id="friendRequestsContainer">
+        <div class="friend-requests-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: var(--text-primary); font-size: 18px;">ফ্রেন্ড রিকোয়েস্ট লিস্ট</h2>
+                <button onclick="closeFriendRequestsList()" style="background: none; border: none; font-size: 22px; color: var(--text-secondary); cursor: pointer;">&times;</button>
+            </div>
+            <div id="requestsList">
+                <!-- Requests will be injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Blocked User Overlay -->
+    <div class="blocked-overlay" id="blockedOverlay">
+        <div class="blocked-content">
+            <h2><i class="fas fa-ban"></i> অ্যাকাউন্ট ব্লক করা হয়েছে</h2>
+            <p>আপনার অ্যাকাউন্ট অ্যাডমিন দ্বারা ব্লক করা হয়েছে। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+            <div class="admin-message" id="adminMessage">
+                আপনার অ্যাকাউন্ট ব্লক করা হয়েছে। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।
+            </div>
+            <button class="profile-btn" onclick="location.reload()">পুনরায় লোড করুন</button>
+        </div>
+    </div>
+
+    <!-- NEW: Call Modal HTML -->
+    <div id="callModal" style="display:none;">
+        <img id="callUserAvatar" src="" alt="User Avatar">
+        <h2 id="callUserName">বন্ধুর নাম</h2>
+        <p id="callStatus">কল হচ্ছে...</p>
+        
+        <div class="call-actions">
+            <button class="end-call-btn" onclick="endCall()" title="কল শেষ করুন">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+            <button id="acceptCallBtn" class="accept-call-btn" onclick="acceptCall()" style="display:none;" title="কল গ্রহণ করুন">
+                <i class="fas fa-phone"></i>
+            </button>
+        </div>
+        <audio id="remoteAudio" autoplay></audio>
+    </div>
+    <!-- END NEW Call Modal HTML -->
+
+    <!-- New: Chat List Item Options Modal -->
+    <div class="chat-list-item-options-modal" id="chatListItemOptionsModal">
+        <div class="chat-list-item-options-content">
+            <div class="chat-list-item-option" onclick="handleChatOption('pin')">
+                <i class="fas fa-thumbtack"></i> Pin
+            </div>
+            <div class="chat-list-item-option" onclick="handleChatOption('mute')">
+                <i class="fas fa-volume-mute"></i> Mute
+            </div>
+            <div class="chat-list-item-option" id="blockUnblockOption">
+                <!-- Dynamic block/unblock option will be inserted here -->
+            </div>
+            <div class="chat-list-item-option" onclick="deleteChat(chatOptionsTargetChatId, chatOptionsTargetFriendUid, chatOptionsTargetFriendName)">
+                <i class="fas fa-trash-alt"></i> Delete Chat
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /app/
+Disallow: /chat/
+# Add other paths you want to disallow
+
+Sitemap: https://chat-app.ct.ws/sitemap.xml
